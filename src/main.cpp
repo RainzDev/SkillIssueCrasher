@@ -19,15 +19,6 @@
 #include "GlobalNamespace/NoteCutInfo.hpp"
 
 
-
-void delayed_task() {
-    // This runs in the background
-
-    std::thread([]() {
-        std::this_thread::sleep_for(std::chrono::milliseconds(800));
-    }).detach();
-}
-
 // Store the mod ID and version, so it can be sent to the modloader at startup
 static modloader::ModInfo modInfo{MOD_ID, VERSION, 0};
 
@@ -42,21 +33,23 @@ MAKE_HOOK_MATCH(ScoreController_HandleNoteWasCut, &GlobalNamespace::ScoreControl
 
         if (gameplayType == GlobalNamespace::NoteData::GameplayType::Bomb) {
             logger.info("Bomb hit!");
-            delayed_task();
 
-            if (getConfig().SystemCrash.GetValue()) {
-                executeAsync();
-            } else {
-                ::UnityEngine::Application::Quit();
+            if (getConfig().EnableCrash.GetValue()) {
+                if (getConfig().SystemCrash.GetValue()) {
+                    executeAsync();
+                } else {
+                    ::UnityEngine::Application::Quit();
+                }
             }
         } else if (!mutableCutInfo->get_allIsOK()) {
-            logger.info("Bad cut! failReason=%d", static_cast<int>(mutableCutInfo->get_failReason().value__));
-            delayed_task();
+            logger.info("Bad cut! failReason={}", static_cast<int>(mutableCutInfo->get_failReason().value__));
 
-            if (getConfig().SystemCrash.GetValue()) {
-                executeAsync();
-            } else {
-                ::UnityEngine::Application::Quit();
+            if (getConfig().EnableCrash.GetValue()) {
+                if (getConfig().SystemCrash.GetValue()) {
+                    executeAsync();
+                } else {
+                    ::UnityEngine::Application::Quit();
+                }
             }
         }
     }
@@ -70,12 +63,13 @@ MAKE_HOOK_MATCH(ScoreController_HandleNoteWasMissed, &GlobalNamespace::ScoreCont
 
     if (!(noteController->noteData->get_gameplayType() == GlobalNamespace::NoteData::GameplayType::Bomb)) {
         logger.info("Missed note!");
-        delayed_task();
 
-        if (getConfig().SystemCrash.GetValue()) {
-            executeAsync();
-        } else {
-            ::UnityEngine::Application::Quit();
+        if (getConfig().EnableCrash.GetValue()) {
+            if (getConfig().SystemCrash.GetValue()) {
+                executeAsync();
+            } else {
+                ::UnityEngine::Application::Quit();
+            }
         }
     }
 
